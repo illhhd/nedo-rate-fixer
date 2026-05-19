@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Nav } from "@/components/Nav";
 
 export const metadata: Metadata = {
-  title: "NEDO 労務費単価フィクサー",
-  description: "NEDO事務処理マニュアルに従い、再委託先の労務費明細を総額固定で正単価に揃える",
+  title: "NEDO Rate Fixer",
+  description:
+    "NEDO 委託業務の発注金額から、ロール×単価×時間で体制をシミュレーション。間接経費率は事業者種別に応じて自動適用。",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ja">
-      <body className="bg-stone-50 text-stone-900 antialiased">{children}</body>
+      <body className="bg-stone-50 text-stone-900 antialiased min-h-screen">
+        <Nav />
+        {children}
+      </body>
     </html>
   );
 }

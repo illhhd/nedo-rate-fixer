@@ -50,3 +50,43 @@ export type FixStrategy =
   | "perRowRound" // 各行で qty を四捨五入。総額がわずかにズレる可能性
   | "absorbInLast" // 最後の行で qty を調整し総額を厳密一致（推奨デフォルト）
   | "proRata"; // 全行で按分・最後の行で残差吸収
+
+// ─── 体制シミュレーター（フォワード型）─────────────────────────
+// 発注金額 → 直接経費(労務費+他)＋間接経費 で逆算する
+
+/** 事業者種別と既定の間接経費率（マニュアル p.105）*/
+export type CompanyKind = "other" | "sme" | "academic" | "consortium";
+
+export const indirectRateByKind: Record<CompanyKind, number> = {
+  other: 0.10, // 一般企業（大企業など）
+  sme: 0.20, // 中小企業
+  academic: 0.30, // 大学・国研等
+  consortium: 0.20, // 技術研究組合等（構成比率で10〜30、既定20）
+};
+
+export const companyKindLabels: Record<CompanyKind, string> = {
+  other: "その他（一般企業）",
+  sme: "中小企業",
+  academic: "大学・国研等",
+  consortium: "技術研究組合等",
+};
+
+/** 体制ロール: 名前付きの研究員枠 + 配分（時間 or 月数）*/
+export type RoleSlot = {
+  id: string;
+  label: string; // "シニア研究員" "PMO" 等
+  kind: ResearcherKind;
+  basis: RateBasis;
+  /** 時間単価系=時間、エフォート専従者=月数 */
+  allocation: number;
+};
+
+export type Simulation = {
+  budget: number;
+  companyKind: CompanyKind;
+  /** 既定率を上書きしたい場合に使う（consortium 等）。null なら既定 */
+  indirectRateOverride: number | null;
+  /** その他直接経費（物品費・旅費・その他をまとめて手入力） */
+  otherDirectExpenses: number;
+  roles: RoleSlot[];
+};
